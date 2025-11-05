@@ -1,0 +1,35 @@
+package com;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.*;
+import java.io.IOException;
+import com.DAO.WashRequestDAO;
+
+@WebServlet("/updateStatus")
+public class UpdateStatusServlet extends HttpServlet {
+    private static final long serialVersionUID = 1L;
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String regNo = request.getParameter("regNo");
+        String block = request.getParameter("block");
+        String newStatus = request.getParameter("newStatus");
+
+        if (regNo != null && newStatus != null && !regNo.isBlank() && !newStatus.isBlank()) {
+            WashRequestDAO dao = new WashRequestDAO();
+            boolean updated = dao.updateStatus(regNo, newStatus);
+
+            if (updated) {
+                System.out.println("✅ Status updated to " + newStatus + " for " + regNo);
+            } else {
+                System.out.println("⚠️ Failed to update status for " + regNo);
+            }
+        }
+
+        // Redirect back to filter or dashboard (wherever you show the table)
+        response.sendRedirect("blockFilter");
+    }
+}

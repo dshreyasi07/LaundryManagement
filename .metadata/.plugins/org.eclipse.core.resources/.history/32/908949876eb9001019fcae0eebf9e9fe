@@ -1,0 +1,113 @@
+package com;
+
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+/**
+ * Servlet to handle student login.
+ * Mapped to /studentLogin to match the form action in index.html.
+ */
+@WebServlet("/StudentLoginServlet")
+public class StudentLoginServlet extends HttpServlet {
+    private static final long serialVersionUID = 1L;
+
+    // Registration number regex: starts with '2' then a digit, then 3 uppercase letters, then 4 digits
+    private static final String REGEX = "^2[0-9][A-Z]{3}[0-9]{4}$";
+
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String regNo = request.getParameter("studentId");
+        String password = request.getParameter("studentPassword");
+
+        // Basic null/empty check
+        if (regNo == null || password == null || regNo.isBlank() || password.isBlank()) {
+            // Redirect back to index.html with an error parameter
+            response.sendRedirect("index.html?error=student");
+            return;
+        }
+
+        // Validate Registration Number format
+        if (!regNo.matches(REGEX)) {
+            // Redirect back to index.html with an error parameter
+            response.sendRedirect("index.html?error=student");
+            return;
+        }
+
+        /*
+         * --- Database Logic ---
+         * We need to:
+         * 1. Validate the regNo and password.
+         * 2. Get the student's name.
+         * 3. Get the student's remaining washes.
+         *
+         * This query assumes you have a 'students_login' table with 'reg_no', 'password', 'name'
+         * and a 'laundry_accounts' table with 'student_reg_no' and 'remaining_washes'.
+         *
+         * !! PLEASE UPDATE this query to match your database schema !!
+         */
+        
+        // Example query assuming two tables. Adjust as needed.
+        String sql = "SELECT s.name, l.remaining_washes FROM students_login s " +
+                     "JOIN laundry_accounts l ON s.reg_no = l.student_reg_no " +
+                     "WHERE s.reg_no = ? AND s.password = ?";
+        
+        // Simpler query if all data is in one table:
+        // String sql = "SELECT name, remaining_washes FROM students_login WHERE reg_no = ? AND password = ?";
+
+
+        try (Connection con = DBConnection.getConnection()) {
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                ps.setString(1, regNo);
+                ps.setString(2, password); // Assumes plaintext password
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        // --- Login Success ---
+                        
+                        // 1. Get data from the database
+                        String studentName = rs.getString("name");
+                        int remainingWashes = rs.getInt("remaining_washes");
+
+                        // 2. Create a session and store student data
+                        HttpSession session = request.getSession();
+                        session.setAttribute("reg_no", regNo);
+                        session.setAttribute("studentName", studentName);
+                        session.setAttribute("remainingWashes", remainingWashes);
+
+                        // 3. Forward to the JSP dashboard
+                        // We use forward() so the request (and its new session) is passed to the JSP
+                        RequestDispatcher dispatcher = request.getRequestDispatcher("student_dashboard.jsp");
+                        dispatcher.forward(request, response);
+                        
+                    } else {
+                        // --- Login Failed ---
+                        // Invalid credentials. Redirect back to index.html with an error.
+                        response.sendRedirect("index.html?error=student");
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // Log the exception
+            e.printStackTrace();
+            // Show a generic error to the user
+            response.sendRedirect("index.html?error=student");
+        }
+    }
+
+    // GET requests to this servlet will just redirect to the login page.
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        response.sendRedirect("index.html");
+    }
+}

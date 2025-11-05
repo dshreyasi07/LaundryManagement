@@ -1,0 +1,11 @@
+127.0.0.1 - - [03/Nov/2025:00:02:46 +0530] "GET / HTTP/1.1" 404 751
+0:0:0:0:0:0:0:1 - - [03/Nov/2025:00:02:46 +0530] "GET /Laundry/WEB-INF/employee_dashboard.jsp HTTP/1.1" 404 682
+0:0:0:0:0:0:0:1 - - [03/Nov/2025:00:02:49 +0530] "GET /Laundry/WEB-INF/employee_dashboard.jsp HTTP/1.1" 404 682
+0:0:0:0:0:0:0:1 - - [03/Nov/2025:00:02:57 +0530] "GET /Laundry/WEB-INF/employee_dashboard.jsp HTTP/1.1" 404 682
+0:0:0:0:0:0:0:1 - - [03/Nov/2025:00:02:59 +0530] "GET /Laundry/WEB-INF/employee_dashboard.jsp HTTP/1.1" 404 682
+0:0:0:0:0:0:0:1 - - [03/Nov/2025:00:03:34 +0530] "GET /Laundry/WEB-INF/employee_dashboard.jsp HTTP/1.1" 404 682
+127.0.0.1 - - [03/Nov/2025:00:14:06 +0530] "GET / HTTP/1.1" 404 751
+0:0:0:0:0:0:0:1 - - [03/Nov/2025:00:14:09 +0530] "GET /Laundry/employee_dashboard.jsp HTTP/1.1" 200 6430
+127.0.0.1 - - [03/Nov/2025:19:34:17 +0530] "GET / HTTP/1.1" 404 751
+0:0:0:0:0:0:0:1 - - [03/Nov/2025:19:34:22 +0530] "GET /Laundry/student_dashboard.jsp HTTP/1.1" 200 11754
+0:0:0:0:0:0:0:1 - - [03/Nov/2025:19:34:22 +0530] "GET /favicon.ico HTTP/1.1" 404 762

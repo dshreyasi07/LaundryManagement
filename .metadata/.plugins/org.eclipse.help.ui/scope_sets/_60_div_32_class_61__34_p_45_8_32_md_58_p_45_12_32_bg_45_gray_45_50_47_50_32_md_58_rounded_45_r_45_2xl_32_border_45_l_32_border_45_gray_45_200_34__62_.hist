@@ -1,0 +1,6 @@
+#Sun Nov 02 23:34:47 IST 2025
+__DEFAULT__=false
+expression=<div class\="p-8 md\:p-12 bg-gray-50/50 md\:rounded-r-2xl border-l border-gray-200">
+org.eclipse.help.ui.localSearch.master=true
+org.eclipse.sdk.Eclipse.master=true
+org.eclipse.sdk.Google.master=true

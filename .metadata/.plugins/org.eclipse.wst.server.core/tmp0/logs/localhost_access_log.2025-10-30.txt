@@ -1,0 +1,9 @@
+127.0.0.1 - - [30/Oct/2025:19:56:59 +0530] "GET / HTTP/1.1" 404 751
+0:0:0:0:0:0:0:1 - - [30/Oct/2025:19:58:21 +0530] "GET /Laundry/index.html HTTP/1.1" 200 6235
+0:0:0:0:0:0:0:1 - - [30/Oct/2025:19:58:25 +0530] "GET /favicon.ico HTTP/1.1" 404 762
+0:0:0:0:0:0:0:1 - - [30/Oct/2025:19:59:20 +0530] "GET /Laundry/WEB-INF/laundryForm.html HTTP/1.1" 404 682
+0:0:0:0:0:0:0:1 - - [30/Oct/2025:19:59:22 +0530] "GET /Laundry/WEB-INF/laundryForm.html HTTP/1.1" 404 682
+0:0:0:0:0:0:0:1 - - [30/Oct/2025:19:59:24 +0530] "GET /Laundry/WEB-INF/laundryForm.html HTTP/1.1" 404 682
+127.0.0.1 - - [30/Oct/2025:20:00:08 +0530] "GET / HTTP/1.1" 404 751
+0:0:0:0:0:0:0:1 - - [30/Oct/2025:20:00:08 +0530] "GET /Laundry/laundryForm.html HTTP/1.1" 200 1631
+0:0:0:0:0:0:0:1 - - [30/Oct/2025:20:00:08 +0530] "GET /Laundry/style.css HTTP/1.1" 404 772

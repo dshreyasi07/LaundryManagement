@@ -1,0 +1,61 @@
+package com;
+
+import java.io.IOException;
+import java.sql.*;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.*;
+
+@WebServlet("/studentLogin")
+public class StudentLoginServlet extends HttpServlet {
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String regNo = request.getParameter("reg_no");
+        String password = request.getParameter("password");
+
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        try {
+            // Get a single shared connection from DbHelper
+            conn = DbHelper.getConnection();
+
+            String sql = "SELECT name, wash_remaining FROM students WHERE reg_no = ? AND password = ?";
+            ps = conn.prepareStatement(sql);
+            ps.setString(1, regNo);
+            ps.setString(2, password);
+
+            rs = ps.executeQuery();
+
+            if (rs.next()) {
+                // Student found, valid credentials
+                String name = rs.getString("name");
+                int remaining = rs.getInt("wash_remaining");
+
+                // Create session and set attributes
+                HttpSession session = request.getSession();
+                session.setAttribute("studentName", name);
+                session.setAttribute("remainingWashes", remaining);
+                session.setAttribute("regNo", regNo);
+
+                // Redirect to dashboard
+                response.sendRedirect("studentDashboard.jsp");
+            } else {
+                // Invalid credentials
+                response.sendRedirect("login.jsp?error=Invalid+Registration+No+or+Password");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.sendRedirect("login.jsp?error=Server+Error+Please+Try+Again");
+        } finally {
+            try { if (rs != null) rs.close(); } catch (Exception ignored) {}
+            try { if (ps != null) ps.close(); } catch (Exception ignored) {}
+            // Do not close conn — it's managed by DbHelper singleton
+        }
+    }
+}

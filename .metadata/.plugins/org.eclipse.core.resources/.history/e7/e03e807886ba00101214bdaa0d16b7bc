@@ -1,0 +1,97 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="java.util.*, com.model.Student, com.model.WashRequest" %>
+
+<%
+    Student student = (Student) session.getAttribute("student");
+    if (student == null) {
+        response.sendRedirect("index.jsp");
+        return;
+    }
+
+    // Assuming you’ve already fetched the completed washes list and set it in session
+    List<WashRequest> completedWashes = (List<WashRequest>) session.getAttribute("completedWashes");
+%>
+
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wash History | Laundry App</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            primary: '#3b82f6',
+            secondary: '#6366f1',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 font-sans min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white shadow-md p-4 sticky top-0 z-10">
+    <div class="container mx-auto max-w-4xl flex justify-between items-center">
+      <h1 class="text-xl text-gray-800">
+        👕 Wash History for 
+        <strong class="font-bold text-blue-600"><%= student.getName() %></strong>
+      </h1>
+      <a href="student_dashboard.jsp"
+         class="text-sm font-medium text-blue-500 hover:text-blue-700 bg-blue-100 hover:bg-blue-200 px-3 py-2 rounded-lg transition-colors">
+        ⬅ Back
+      </a>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-grow container mx-auto max-w-5xl p-6">
+    <div class="mb-6">
+      <h2 class="text-3xl font-extrabold text-gray-800">Completed Washes</h2>
+      <p class="text-gray-600 text-sm mt-1">Here’s a summary of all your completed laundry requests.</p>
+    </div>
+
+    <% if (completedWashes != null && !completedWashes.isEmpty()) { %>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <% for (WashRequest wr : completedWashes) { %>
+          <div class="bg-white/80 backdrop-blur-md border border-gray-200 rounded-2xl shadow-lg hover:shadow-2xl transition-all p-6 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-gray-800 mb-2">🧺 Token: <span class="text-indigo-600"><%= wr.getToken() %></span></h3>
+              <p class="text-sm text-gray-600"><strong>Clothes:</strong> <%= wr.getNoOfClothes() %></p>
+              <p class="text-sm text-gray-600"><strong>Date Submitted:</strong> <%= wr.getDateSubmitted() %></p>
+              <p class="text-sm text-gray-600"><strong>Date Completed:</strong> <%= wr.getDateReceived() %></p>
+            </div>
+            <div class="mt-4">
+              <span class="bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                COMPLETED
+              </span>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="bg-white p-8 rounded-3xl shadow-md text-center">
+        <h3 class="text-xl font-semibold text-gray-700 mb-3">No Completed Washes Yet</h3>
+        <p class="text-gray-500 text-sm">Once your laundry requests are completed, they will appear here.</p>
+        <a href="student_dashboard.jsp"
+           class="mt-5 inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-lg shadow transition">
+          🧺 Go to Wash Now
+        </a>
+      </div>
+    <% } %>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-gray-200 py-4 text-center text-gray-500 text-sm">
+    &copy; 2025 Laundry Management System. All rights reserved.
+  </footer>
+</body>
+</html>

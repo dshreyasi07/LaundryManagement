@@ -1,0 +1,259 @@
+<%--
+  -----------------------------------------------------------------
+  !! JSTL LIBRARY REQUIRED !!
+  -----------------------------------------------------------------
+  This file uses JSTL tags (like <c:if>) to show success/error
+  messages after form submission.
+
+  For this to work, you MUST add the JSTL 3.0 (or newer) .jar files
+  to your "webapp/WEB-INF/lib" folder.
+  
+  1. jakarta.servlet.jsp.jstl-api-3.0.0.jar
+  2. jakarta.servlet.jsp.jstl-3.0.1.jar
+  -----------------------------------------------------------------
+
+  This is the student dashboard, shown after a successful login.
+  Your StudentLoginServlet should forward to this page.
+  
+  IMPORTANT:
+  Your servlet MUST set the following session attributes:
+  - "studentName": The name of the logged-in student (e.g., "John Doe")
+  - "remainingWashes": The number of washes they have left (e.g., 44)
+--%>
+
+<%-- Added JSTL tag library for <c:if> --%>
+<%@ taglib uri="https://jakarta.tags.ee/core" prefix="c" %>
+
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard | Laundry App</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    /* Ensure the body takes full height to push nav to bottom */
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    /* Main content should grow to fill space */
+    .main-content {
+      flex-grow: 1;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+  <!-- Header -->
+  <header class="bg-white shadow-md p-4 sticky top-0 z-10">
+    <div class="container mx-auto max-w-4xl flex justify-between items-center">
+      <!-- Welcome Message -->
+      <h1 class="text-xl text-gray-800">
+        Welcome, 
+        <strong class="font-bold text-blue-600">${sessionScope.studentName != null ? sessionScope.studentName : "Student"}</strong>
+      </h1>
+      <!-- Sign Out Button -->
+      <a href="logout" 
+         class="text-sm font-medium text-red-500 hover:text-red-700 bg-red-100 hover:bg-red-200 px-3 py-2 rounded-lg transition-colors">
+        Sign Out
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content Area (Tabs) -->
+  <main class="main-content container mx-auto max-w-4xl p-4 md:p-6 pb-24">
+    <!-- "Wash Now" Tab Content (Default) -->
+    <div id="washNowContent">
+      <!-- Remaining Washes Card -->
+      <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mb-6">
+        <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Remaining Washes</h2>
+        <div class="text-5xl font-extrabold text-blue-600 mt-2">
+          ${sessionScope.remainingWashes != null ? sessionScope.remainingWashes : 44}
+        </div>
+        <p class="text-gray-600 mt-2">Submit a new laundry request below.</p>
+      </div>
+
+      <!-- Laundry Submission Form -->
+      <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+        <h2 class="text-2xl font-bold text-gray-800 mb-5">New Laundry Request</h2>
+        
+        <%-- FORM SUBMISSION MESSAGE --%>
+        <%-- Check for a URL parameter "success" --%>
+        <c:if test="${param.success == 'true'}">
+          <div class="mb-4 p-4 rounded-lg bg-green-100 text-green-800 border border-green-200">
+            Laundry request submitted successfully!
+          </div>
+        </c:if>
+        <%-- Check for a URL parameter "error" --%>
+        <c:if test="${param.error != null}">
+           <div class="mb-4 p-4 rounded-lg bg-red-100 text-red-800 border border-red-200">
+            <strong>Error:</strong> ${param.error}
+          </div>
+        </c:if>
+
+        <form id="laundryForm" action="submitLaundry" method="post">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- Token No. Field -->
+            <div>
+              <label for="tokenNo" class="block text-sm font-medium text-gray-700">Token No.</label>
+              <input type="text" name="tokenNo" id="tokenNo" required
+                     placeholder="Enter your 4-digit token number"
+                     class="mt-1 w-full px-4 py-3 rounded-lg bg-gray-100 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all" />
+            </div>
+
+            <!-- REPLACED: Total No. of Clothes -->
+            <div>
+              <label for="noOfClothes" class="block text-sm font-medium text-gray-700">Total No. of Clothes</label>
+              <input type="number" name="noOfClothes" id="noOfClothes" min="1" required
+                     placeholder="Enter total number of items"
+                     class="mt-1 w-full px-4 py-3 rounded-lg bg-gray-100 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all" />
+            </div>
+          </div>
+          
+          <!-- Special Instructions -->
+          <div class="mt-6">
+            <label for="instructions" class="block text-sm font-medium text-gray-700">Special Instructions (Optional)</label>
+            <textarea name="instructions" id="instructions" rows="3"
+                      placeholder="e.g., Please use gentle wash for white shirt."
+                      class="mt-1 w-full px-4 py-3 rounded-lg bg-gray-100 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"></textarea>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="mt-8">
+            <button type="submit" 
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition-colors duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+              Submit 1 Wash
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- "History" Tab Content (Hidden by default) -->
+    <div id="historyContent" class="hidden">
+      <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+        <h2 class="text-2xl font-bold text-gray-800 mb-5">Laundry History</h2>
+        
+        <!-- This is where you would loop over history data from your servlet -->
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Items</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <!-- Example Row 1 -->
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Oct 28, 2025</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">8</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                    Delivered
+                  </span>
+                </td>
+              </tr>
+              <!-- Example Row 2 -->
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Oct 30, 2025</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">12</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                    In Progress
+                  </span>
+                </td>
+              </tr>
+              <!-- Your servlet will dynamically generate these rows -->
+            </tbody>
+          </table>
+        </div>
+        <!-- End of history loop -->
+        
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation Panel -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-10">
+    <div class="container mx-auto max-w-4xl grid grid-cols-2">
+      <!-- Wash Now Button -->
+      <button id="navWashNow" class="flex flex-col items-center justify-center p-3 text-blue-600 border-t-2 border-blue-600">
+        <!-- Washing Machine Icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14 10H.5a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h15a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5ZM13 11v8h-5v-8h5Zm-4.5 3.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0ZM10 14.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0Z M6.5 4a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5v1H6.5V4ZM5 5h6v-1a1.5 1.5 0 0 0-1.5-1.5h-3A1.5 1.5 0 0 0 5 4v1Z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M.5 11.5a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h15a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5H.5Z"/>
+        </svg>
+        <span class="text-xs font-medium">Wash Now</span>
+      </button>
+      
+      <!-- History Button -->
+      <button id="navHistory" class="flex flex-col items-center justify-center p-3 text-gray-500 border-t-2 border-transparent">
+        <!-- History/List Icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-xs font-medium">History</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const washNowContent = document.getElementById("washNowContent");
+      const historyContent = document.getElementById("historyContent");
+      
+      const navWashNow = document.getElementById("navWashNow");
+      const navHistory = document.getElementById("navHistory");
+
+      // Function to show Wash Now tab
+      function showWashNow() {
+        washNowContent.classList.remove("hidden");
+        historyContent.classList.add("hidden");
+        
+        navWashNow.classList.add("text-blue-600", "border-blue-600");
+        navWashNow.classList.remove("text-gray-500", "border-transparent");
+        
+        navHistory.classList.add("text-gray-500", "border-transparent");
+        navHistory.classList.remove("text-blue-600", "border-blue-600");
+      }
+
+      // Function to show History tab
+      function showHistory() {
+        washNowContent.classList.add("hidden");
+        historyContent.classList.remove("hidden");
+        
+        navHistory.classList.add("text-blue-600", "border-blue-600");
+        navHistory.classList.remove("text-gray-500", "border-transparent");
+        
+        navWashNow.classList.add("text-gray-500", "border-transparent");
+        navWashNow.classList.remove("text-blue-600", "border-blue-600");
+      }
+
+      // Add click event listeners
+      navWashNow.addEventListener("click", showWashNow);
+      navHistory.addEventListener("click", showHistory);
+
+      // Show "Wash Now" by default
+      showWashNow();
+    });
+  </script>
+</body>
+</html>
+
